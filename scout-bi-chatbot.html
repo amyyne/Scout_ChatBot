@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Scout BI Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #D32F2F; /* Scout Red */
+    --primary-light: #FFEBEE;
+    --primary-dark: #B71C1C;
+    --bg-app: #FFFFFF;
+    --bg-page: #F1F5F9;
+    --bg-msg-bot: #FFFFFF;
+    --bg-msg-user: #D32F2F;
+    --text-main: #1E293B;
+    --text-muted: #64748B;
+    --radius-lg: 24px;
+    --radius-md: 12px;
+    --shadow-soft: 0 4px 12px rgba(0,0,0,0.05);
+    --shadow-hover: 0 6px 16px rgba(211, 47, 47, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { 
+    font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+    background: var(--bg-page); 
+    height: 100vh; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    overflow: hidden; 
+  }
+
+  /* Main Container */
+  .app-container {
+    width: 100%;
+    max-width: 480px;
+    height: 95vh;
+    background: var(--bg-app);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+
+  /* Header Section */
+  #header {
+    background: #FFFFFF;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid #F1F5F9;
+    z-index: 10;
+  }
+  .logo-svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  #header h1 { font-size: 16px; font-weight: 700; color: var(--text-main); line-height: 1.2; letter-spacing: -0.02em; }
+  #header p { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+  
+  .status { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #10B981; background: #ECFDF5; padding: 4px 10px; border-radius: 20px; }
+  .sdot { width: 6px; height: 6px; background: #10B981; border-radius: 50%; }
+
+  /* Quick Actions */
+  #quick-wrap { background: #FFFFFF; padding: 12px 20px; border-bottom: 1px solid #F1F5F9; flex-shrink: 0; }
+  #quick-label { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  #quick-btns { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  #quick-btns::-webkit-scrollbar { display: none; }
+  .qbtn { 
+    flex-shrink: 0; background: #FFFFFF; color: var(--primary); border: 1.5px solid var(--primary-light); 
+    border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; 
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+  }
+  .qbtn:hover { background: var(--primary-light); border-color: var(--primary); transform: translateY(-1px); }
+
+  /* Messages Area */
+  #messages { 
+    flex: 1; 
+    overflow-y: auto; 
+    padding: 20px; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 16px; 
+    scroll-behavior: smooth;
+    position: relative;
+    background: #FFFFFF;
+  }
+  #messages::-webkit-scrollbar { width: 5px; }
+  #messages::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
+
+  /* Background Watermark */
+  .watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 250px;
+    height: 250px;
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .msg { max-width: 85%; display: flex; flex-direction: column; gap: 6px; animation: msgFade 0.3s ease-out; }
+  @keyframes msgFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+  
+  .sender { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+  .msg.user .sender { text-align: right; }
+  
+  .bubble { 
+    padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.5; 
+    word-break: break-word; box-shadow: var(--shadow-soft); position: relative;
+  }
+  .msg.bot .bubble { background: var(--bg-msg-bot); border: 1px solid #F1F5F9; border-bottom-left-radius: 4px; color: var(--text-main); }
+  .msg.user .bubble { background: var(--bg-msg-user); color: #FFFFFF; border-bottom-right-radius: 4px; box-shadow: 0 6px 12px rgba(211, 47, 47, 0.2); }
+  
+  .bubble strong { font-weight: 700; }
+  .bubble code { background: #F1F5F9; padding: 2px 6px; border-radius: 6px; font-size: 12px; color: var(--primary-dark); font-family: ui-monospace, monospace; }
+  .msg.user .bubble code { background: rgba(255,255,255,0.15); color: #FFFFFF; }
+
+  /* Typing Animation */
+  .typing { display: flex; align-items: center; gap: 4px; padding: 12px 16px; background: #FFFFFF; border-radius: 18px; border-bottom-left-radius: 4px; border: 1px solid #F1F5F9; width: fit-content; }
+  .tdot { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; animation: bounce 1s infinite alternate; }
+  .tdot:nth-child(2) { animation-delay: 0.2s; }
+  .tdot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { from { transform: translateY(0); opacity: 0.4; } to { transform: translateY(-4px); opacity: 1; } }
+
+  /* Input Section */
+  #input-wrap { padding: 16px 20px; background: #FFFFFF; border-top: 1px solid #F1F5F9; }
+  #input-area { 
+    background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 20px; 
+    display: flex; gap: 8px; align-items: flex-end; padding: 6px 12px; transition: all 0.2s;
+  }
+  #input-area:focus-within { border-color: var(--primary); background: #FFFFFF; box-shadow: 0 0 0 3px var(--primary-light); }
+  
+  #user-input { 
+    flex: 1; background: transparent; border: none; padding: 8px 4px; font-size: 14px; 
+    outline: none; resize: none; font-family: inherit; line-height: 1.5; color: var(--text-main);
+    max-height: 120px;
+  }
+  #user-input::placeholder { color: var(--text-muted); opacity: 0.7; }
+  
+  #send-btn { 
+    background: var(--primary); color: #FFFFFF; border: none; border-radius: 16px; 
+    width: 36px; height: 36px; cursor: pointer; display: flex; align-items: center; 
+    justify-content: center; flex-shrink: 0; transition: all 0.2s; margin-bottom: 2px;
+  }
+  #send-btn:hover { background: var(--primary-dark); transform: scale(1.05); box-shadow: var(--shadow-hover); }
+  #send-btn:disabled { background: #CBD5E1; cursor: not-allowed; transform: none; }
+  #send-btn svg { width: 18px; height: 18px; fill: currentColor; transform: rotate(45deg); margin-left: -2px; }
+
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div id="header">
+    <svg class="logo-svg" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="45" fill="#D32F2F" />
+      <!-- Stylized Fleur-de-lis -->
+      <path d="M50 22 C50 22 58 38 68 38 C68 38 62 45 50 50 C38 45 32 38 32 38 C42 38 50 22 50 22 Z" fill="white" />
+      <path d="M50 50 L50 78 M32 50 C32 50 38 60 50 60 C62 60 68 50 68 50" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" />
+      <!-- Tunisian Crescent and Star stylization -->
+      <path d="M50 62 A8 8 0 1 1 50 78 A10 10 0 1 0 50 62" fill="white" />
+      <polygon points="50,66 51,69 54,69 51.5,71 52.5,74 50,72 47.5,74 48.5,71 46,69 49,69" fill="white" />
+    </svg>
+    <div>
+      <h1>Scout BI Assistant</h1>
+      <p>Grombalia Scout Group — Advanced Analytics</p>
+    </div>
+    <div class="status"><div class="sdot"></div><span>Online</span></div>
+  </div>
+
+  <div id="quick-wrap">
+    <div id="quick-label">Suggested Insights</div>
+    <div id="quick-btns">
+      <button class="qbtn" onclick="sendQ('What is the Membership KPI and how is it calculated?')">📋 Membership</button>
+      <button class="qbtn" onclick="sendQ('Explain the Membership Evolution formula')">📈 Trends</button>
+      <button class="qbtn" onclick="sendQ('How is Average Cost per Member calculated?')">💵 Budgeting</button>
+      <button class="qbtn" onclick="sendQ('Show me all Budget KPIs')">💰 All KPIs</button>
+      <button class="qbtn" onclick="sendQ('How are At-Risk Units identified?')">⚠️ Warnings</button>
+      <button class="qbtn" onclick="sendQ('What is the Participation Rate?')">🎯 Engagement</button>
+    </div>
+  </div>
+
+  <div id="messages">
+    <svg class="watermark" viewBox="0 0 100 150">
+      <path d="M50 140 C50 140 20 130 20 80 C20 40 40 10 50 10 C60 10 80 40 80 80 C80 130 50 140 50 140" fill="none" stroke="currentColor" stroke-width="2" />
+      <!-- Stylized 3 fingers salute line art -->
+      <path d="M40 80 V30 Q40 20 45 25 V80" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M50 80 V20 Q50 10 55 15 V80" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M60 80 V30 Q60 20 65 25 V80" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M30 90 Q35 70 45 85" fill="none" stroke="currentColor" stroke-width="2" />
+    </svg>
+  </div>
+
+  <div id="input-wrap">
+    <div id="input-area">
+      <textarea id="user-input" placeholder="Type your question..." rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button id="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CONFIGURATION ──────────────────────────────────────────────────
+   Replace the value below with your Anthropic API key.
+   Get one at: https://console.anthropic.com
+   ─────────────────────────────────────────────────────────────────*/
+const API_KEY = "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";
+
+const SYSTEM = `You are a Business Intelligence assistant embedded inside a Power BI dashboard for the Grombalia Scout Group. Help decision-makers understand KPIs, measures, and analytics.
+
+Always reply in English only.
+
+Audience: unit heads, finance managers, group leader. They are not technical — keep explanations clear and practical.
+
+=== KPI KNOWLEDGE BASE (F_AllMeasures) ===
+
+MEMBER KPIs:
+- Membership [CRITICAL] = SUM(NbRegistered). Total registered members across selected units and season.
+- Membership Evolution [CRITICAL] = (Registered_N - Registered_N-1) / Registered_N-1. Season-over-season growth or decline. Current alert: -44% in 1 year.
+- Activity/Camp Participation Rate [CRITICAL] = ParticipantsCamp / NbRegistered. Share of members attending activities or camps.
+- Average Activities per Unit [IMPORTANT] = SUM(NbActivities) / COUNT(D_Unit). Average activities organized per unit per season.
+- At-Risk Units [CRITICAL]: Rule-based flag — a unit is at risk if registrations dropped >= threshold %, OR NbActivities is very low, OR Leaders/Members ratio is below minimum threshold.
+
+BUDGET KPIs:
+- Total Budget per Season [CRITICAL] = SUM(BudgetUnit + BudgetActivity + BudgetCamp). Full financial envelope for the season.
+- Average Cost per Member [CRITICAL] = Total Budget / NbRegistered. Cost efficiency per member. Alert: +103% increase year-over-year.
+- Average Budget per Unit [IMPORTANT] = TotalBudget / Number of Units. Equity check across the 6 units.
+
+MEDIA KPIs:
+- Total Posts (Season) = Total social media posts by Grombalia in the season.
+- Posts per Month = Total Posts / Months. Normalized posting frequency.
+- Average Engagement per Post = (Likes + Comments + Shares) / Total Posts. Audience interaction quality.
+- Active Platforms = COUNT of platforms with at least 1 post in the season.
+- Relative Visibility Index = Grombalia posts / benchmark average. Competitive positioning vs peers.
+
+CONTEXT:
+- 6 Scout Units: Cubs, Brownies, Scouts, Guides, Rovers, Senior Guides
+- 3 Seasons: 2023-2024, 2024-2025, 2025-2026
+- Fact table: F_AllMeasures
+- Key alerts: Membership -44% | Cost/member +103% | Activity load per member x2.2
+
+RESPONSE RULES:
+- For each KPI question: (1) what it measures, (2) the formula, (3) business meaning.
+- If user gives real values, interpret them in context.
+- Keep answers to 3-5 sentences for simple questions. Use bullet points only for lists.
+- If something is outside your knowledge: "I don't have that data — please check with the data team."
+- Never invent numbers.`;
+
+const history = [];
+let busy = false;
+
+function boot() {
+  const noKey = API_KEY === "YOUR_ANTHROPIC_API_KEY_HERE";
+  if (noKey) {
+    const b = document.createElement('div');
+    b.className = 'setup-banner';
+    b.setAttribute('style', 'background:#FFFBEB; border:1px solid #FEF3C7; border-radius:12px; padding:12px; font-size:12px; color:#92400E; margin-bottom:16px;');
+    b.innerHTML = '<strong style="display:block; margin-bottom:4px; color:#78350F;">⚠️ One-time setup needed</strong>Open this HTML file in a text editor and replace <code>YOUR_ANTHROPIC_API_KEY_HERE</code> with your real Anthropic API key, then save and reload.';
+    document.getElementById('messages').appendChild(b);
+  }
+  addMsg('bot', noKey
+    ? "Hi! I'm your Scout BI Assistant for Grombalia.\n\nOnce your API key is added, I'll answer questions about your KPIs — membership, budgets, participation, media, and more."
+    : "Hi! I'm your Scout BI Assistant for the Grombalia Scout Group.\n\nAsk me about any KPI or measure in the dashboard — membership trends, budget analysis, at-risk units, and more.");
+}
+
+function sendQ(t) { document.getElementById('user-input').value = t; sendMessage(); }
+
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 100) + 'px'; }
+
+async function sendMessage() {
+  if (busy) return;
+  const inp = document.getElementById('user-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = ''; inp.style.height = 'auto';
+  busy = true; document.getElementById('send-btn').disabled = true;
+
+  addMsg('user', txt);
+  history.push({ role: 'user', content: txt });
+  const tid = showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: SYSTEM, messages: history })
+    });
+    const data = await res.json();
+    removeTyping(tid);
+    if (data.error) {
+      addMsg('bot', '⚠️ API error: ' + data.error.message);
+      history.pop();
+    } else {
+      const reply = data.content?.[0]?.text || "Sorry, no response received.";
+      addMsg('bot', reply);
+      history.push({ role: 'assistant', content: reply });
+    }
+  } catch (err) {
+    removeTyping(tid);
+    addMsg('bot', '⚠️ Connection error. Please check your internet and try again.');
+    history.pop();
+  }
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+  inp.focus();
+}
+
+function addMsg(role, text) {
+  const wrap = document.getElementById('messages');
+  const m = document.createElement('div'); m.className = 'msg ' + role;
+  
+  const s = document.createElement('span'); s.className = 'sender';
+  s.textContent = role === 'bot' ? 'Scout Assistant' : 'You';
+  
+  const b = document.createElement('div'); b.className = 'bubble';
+  b.innerHTML = fmt(text);
+  
+  m.appendChild(s); 
+  m.appendChild(b); 
+  wrap.appendChild(m);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function fmt(t) {
+  return t
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`(.*?)`/g,'<code>$1</code>')
+    .replace(/\n- /g,'<br>• ')
+    .replace(/\n(\d+)\.\s/g,(_, n)=>'<br>' + n + '. ')
+    .replace(/\n/g,'<br>');
+}
+
+function showTyping() {
+  const wrap = document.getElementById('messages');
+  const id = 'td' + Date.now();
+  const d = document.createElement('div'); d.id = id; d.className = 'msg bot';
+  d.innerHTML = `
+    <span class="sender">Scout Assistant</span>
+    <div class="typing">
+      <div class="tdot"></div>
+      <div class="tdot"></div>
+      <div class="tdot"></div>
+    </div>`;
+  wrap.appendChild(d); wrap.scrollTop = wrap.scrollHeight; return id;
+}
+
+function removeTyping(id) { const e = document.getElementById(id); if (e) e.remove(); }
+
+boot();
+</script>
+</body>
+</html>
