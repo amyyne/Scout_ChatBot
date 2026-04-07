@@ -60,9 +60,11 @@
     border-bottom: 1px solid #F1F5F9;
     z-index: 10;
   }
-  .logo-svg {
-    width: 44px;
-    height: 44px;
+  .logo-img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 8px;
     flex-shrink: 0;
   }
   #header h1 { font-size: 16px; font-weight: 700; color: var(--text-main); line-height: 1.2; letter-spacing: -0.02em; }
@@ -95,21 +97,22 @@
     position: relative;
     background: #FFFFFF;
   }
-  #messages::-webkit-scrollbar { width: 5px; }
-  #messages::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
-
-  /* Background Watermark */
-  .watermark {
+  #messages::before {
+    content: '';
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 250px;
-    height: 250px;
-    opacity: 0.04;
+    width: 85%;
+    height: 85%;
+    background: url('back.jpg') no-repeat center/contain;
+    opacity: 0.07;
     pointer-events: none;
     z-index: 0;
   }
+  #messages::-webkit-scrollbar { width: 5px; }
+  #messages::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
+
 
   .msg { max-width: 85%; display: flex; flex-direction: column; gap: 6px; animation: msgFade 0.3s ease-out; }
   @keyframes msgFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -160,7 +163,8 @@
   }
   #send-btn:hover { background: var(--primary-dark); transform: scale(1.05); box-shadow: var(--shadow-hover); }
   #send-btn:disabled { background: #CBD5E1; cursor: not-allowed; transform: none; }
-  #send-btn svg { width: 18px; height: 18px; fill: currentColor; transform: rotate(45deg); margin-left: -2px; }
+  #send-btn svg { width: 20px; height: 20px; fill: currentColor; transition: transform 0.2s; }
+  #send-btn:hover svg { transform: translateX(2px) scale(1.1); }
 
 </style>
 </head>
@@ -168,15 +172,7 @@
 
 <div class="app-container">
   <div id="header">
-    <svg class="logo-svg" viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="45" fill="#D32F2F" />
-      <!-- Stylized Fleur-de-lis -->
-      <path d="M50 22 C50 22 58 38 68 38 C68 38 62 45 50 50 C38 45 32 38 32 38 C42 38 50 22 50 22 Z" fill="white" />
-      <path d="M50 50 L50 78 M32 50 C32 50 38 60 50 60 C62 60 68 50 68 50" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" />
-      <!-- Tunisian Crescent and Star stylization -->
-      <path d="M50 62 A8 8 0 1 1 50 78 A10 10 0 1 0 50 62" fill="white" />
-      <polygon points="50,66 51,69 54,69 51.5,71 52.5,74 50,72 47.5,74 48.5,71 46,69 49,69" fill="white" />
-    </svg>
+    <img src="logooo.png" class="logo-img" alt="Scout Logo">
     <div>
       <h1>Scout BI Assistant</h1>
       <p>Grombalia Scout Group — Advanced Analytics</p>
@@ -196,16 +192,7 @@
     </div>
   </div>
 
-  <div id="messages">
-    <svg class="watermark" viewBox="0 0 100 150">
-      <path d="M50 140 C50 140 20 130 20 80 C20 40 40 10 50 10 C60 10 80 40 80 80 C80 130 50 140 50 140" fill="none" stroke="currentColor" stroke-width="2" />
-      <!-- Stylized 3 fingers salute line art -->
-      <path d="M40 80 V30 Q40 20 45 25 V80" fill="none" stroke="currentColor" stroke-width="2" />
-      <path d="M50 80 V20 Q50 10 55 15 V80" fill="none" stroke="currentColor" stroke-width="2" />
-      <path d="M60 80 V30 Q60 20 65 25 V80" fill="none" stroke="currentColor" stroke-width="2" />
-      <path d="M30 90 Q35 70 45 85" fill="none" stroke="currentColor" stroke-width="2" />
-    </svg>
-  </div>
+  <div id="messages"></div>
 
   <div id="input-wrap">
     <div id="input-area">
@@ -223,7 +210,7 @@
    Replace the value below with your Anthropic API key.
    Get one at: https://console.anthropic.com
    ─────────────────────────────────────────────────────────────────*/
-const API_KEY = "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";
+const API_KEY = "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";
 
 const SYSTEM = `You are a Business Intelligence assistant embedded inside a Power BI dashboard for the Grombalia Scout Group. Help decision-makers understand KPIs, measures, and analytics.
 
@@ -278,8 +265,8 @@ function boot() {
     document.getElementById('messages').appendChild(b);
   }
   addMsg('bot', noKey
-    ? "Hi! I'm your Scout BI Assistant for Grombalia.\n\nOnce your API key is added, I'll answer questions about your KPIs — membership, budgets, participation, media, and more."
-    : "Hi! I'm your Scout BI Assistant for the Grombalia Scout Group.\n\nAsk me about any KPI or measure in the dashboard — membership trends, budget analysis, at-risk units, and more.");
+    ? "Asslema! I'm your Scout BI Assistant for Grombalia.\n\nOnce your API key is added, I'll answer questions about your KPIs — membership, budgets, participation, media, and more."
+    : "Asslema! I'm your Scout BI Assistant for the Grombalia Scout Group.\n\nAsk me about any KPI or measure in the dashboard — membership trends, budget analysis, at-risk units, and more.");
 }
 
 function sendQ(t) { document.getElementById('user-input').value = t; sendMessage(); }
